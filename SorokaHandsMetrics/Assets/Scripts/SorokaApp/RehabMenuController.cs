@@ -9,6 +9,9 @@ public class RehabMenuController : MonoBehaviour {
     [SerializeField] private GameObject stage4SettingsRoot;
 
     private void Start() {
+        RehabMenuSkin.Install(mainMenuRoot,
+            new[] { stage1SettingsRoot, stage2SettingsRoot, stage3SettingsRoot, stage4SettingsRoot },
+            EnterMainMenu);
         EnterMainMenu();
     }
 

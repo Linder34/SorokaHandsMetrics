@@ -259,9 +259,48 @@ public class Stage4SettingsUI : MonoBehaviour {
         if (pathHighToggle != null)
             pathHighToggle.isOn = false;
 
+        SyncControlsWithConfig();
         RefreshValueLabels();
 
     }
 
     #endregion
+
+    // Explicit bindings keep the presentation compatible with IL2CPP; no reflection is used.
+    public RehabMenuSkin.Settings PresentationSettings() {
+        return new RehabMenuSkin.Settings {
+            stage = 4,
+            hands = new[] { handRightToggle, handLeftToggle, handBothToggle },
+            distances = new[] { distanceNearToggle, distanceMediumToggle, distanceFarToggle, distanceRandomToggle },
+            sizes = new[] { sizeSmallToggle, sizeMediumToggle, sizeLargeToggle },
+            endless = endlessModeToggle, timed = timeLimitToggle,
+            trials = trialsSlider, seconds = timeLimitSlider,
+            start = StartStage4, reset = SetDefaults,
+            rings = new[] { ringLargeToggle, ringMediumToggle, ringSmallToggle },
+            heights = new[] { pathLowToggle, pathMediumToggle, pathHighToggle },
+        };
+    }
+
+    private void SyncControlsWithConfig() {
+        if (handRightToggle != null) handRightToggle.SetIsOnWithoutNotify(currentConfig.handSelection == HandSelection.Right);
+        if (handLeftToggle != null) handLeftToggle.SetIsOnWithoutNotify(currentConfig.handSelection == HandSelection.Left);
+        if (handBothToggle != null) handBothToggle.SetIsOnWithoutNotify(currentConfig.handSelection == HandSelection.Both);
+        if (distanceNearToggle != null) distanceNearToggle.SetIsOnWithoutNotify(currentConfig.targetDistance == TargetDistance.Near);
+        if (distanceMediumToggle != null) distanceMediumToggle.SetIsOnWithoutNotify(currentConfig.targetDistance == TargetDistance.Medium);
+        if (distanceFarToggle != null) distanceFarToggle.SetIsOnWithoutNotify(currentConfig.targetDistance == TargetDistance.Far);
+        if (distanceRandomToggle != null) distanceRandomToggle.SetIsOnWithoutNotify(currentConfig.targetDistance == TargetDistance.Random);
+        if (sizeSmallToggle != null) sizeSmallToggle.SetIsOnWithoutNotify(currentConfig.targetSize == TargetSize.Small);
+        if (sizeMediumToggle != null) sizeMediumToggle.SetIsOnWithoutNotify(currentConfig.targetSize == TargetSize.Medium);
+        if (sizeLargeToggle != null) sizeLargeToggle.SetIsOnWithoutNotify(currentConfig.targetSize == TargetSize.Large);
+        if (ringLargeToggle != null) ringLargeToggle.SetIsOnWithoutNotify(currentConfig.ringSize == Stage4RingSize.Large);
+        if (ringMediumToggle != null) ringMediumToggle.SetIsOnWithoutNotify(currentConfig.ringSize == Stage4RingSize.Medium);
+        if (ringSmallToggle != null) ringSmallToggle.SetIsOnWithoutNotify(currentConfig.ringSize == Stage4RingSize.Small);
+        if (pathLowToggle != null) pathLowToggle.SetIsOnWithoutNotify(currentConfig.pathHeight == Stage4PathHeight.Low);
+        if (pathMediumToggle != null) pathMediumToggle.SetIsOnWithoutNotify(currentConfig.pathHeight == Stage4PathHeight.Medium);
+        if (pathHighToggle != null) pathHighToggle.SetIsOnWithoutNotify(currentConfig.pathHeight == Stage4PathHeight.High);
+        if (endlessModeToggle != null) endlessModeToggle.SetIsOnWithoutNotify(currentConfig.endlessMode);
+        if (timeLimitToggle != null) timeLimitToggle.SetIsOnWithoutNotify(currentConfig.useTimeLimit);
+        if (trialsSlider != null) trialsSlider.SetValueWithoutNotify(currentConfig.trialsAmount);
+        if (timeLimitSlider != null) timeLimitSlider.SetValueWithoutNotify(currentConfig.timeLimitSeconds);
+    }
 }

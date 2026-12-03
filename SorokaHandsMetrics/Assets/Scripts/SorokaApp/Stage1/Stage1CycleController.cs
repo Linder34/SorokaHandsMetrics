@@ -24,9 +24,9 @@ public class Stage1CycleController : MonoBehaviour {
     [SerializeField] private Transform spawnReference;
 
     [Header("Distance Presets")]
-    [SerializeField] private float nearDistance = 0.35f;
-    [SerializeField] private float mediumDistance = 0.55f;
-    [SerializeField] private float farDistance = 0.75f;
+    [SerializeField] private float nearDistance = 0.10f;
+    [SerializeField] private float mediumDistance = 0.25f;
+    [SerializeField] private float farDistance = 0.40f;
 
     [Header("Random Spawn Area")]
     [SerializeField] private float horizontalSpread = 0.18f;

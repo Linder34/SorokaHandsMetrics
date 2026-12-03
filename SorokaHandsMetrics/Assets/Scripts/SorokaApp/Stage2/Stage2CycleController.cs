@@ -30,9 +30,9 @@ public class Stage2CycleController : MonoBehaviour {
     [SerializeField] private Transform spawnReference;
 
     [Header("Distance Presets")]
-    [SerializeField] private float nearDistance = 0.35f;
-    [SerializeField] private float mediumDistance = 0.55f;
-    [SerializeField] private float farDistance = 0.75f;
+    [SerializeField] private float nearDistance = 0.15f;
+    [SerializeField] private float mediumDistance = 0.35f;
+    [SerializeField] private float farDistance = 0.55f;
 
     [Header("Random Spawn Area")]
     [SerializeField] private float horizontalSpread = 0.18f;
@@ -54,6 +54,7 @@ public class Stage2CycleController : MonoBehaviour {
     private readonly Dictionary<GameObject, Vector3> originalLocalScales = new Dictionary<GameObject, Vector3>();
 
     private GameObject currentObject;
+    private Stage2OrbVisual currentOrb;
     private int cyclesCompleted;
     private int score;
 
@@ -130,6 +131,10 @@ public class Stage2CycleController : MonoBehaviour {
             if (!originalLocalScales.ContainsKey(obj))
                 originalLocalScales[obj] = obj.transform.localScale;
 
+            var orb = obj.GetComponent<Stage2OrbVisual>() ?? obj.AddComponent<Stage2OrbVisual>();
+            orb.Initialize(allObjects.IndexOf(obj));
+            RehabFruitGrab.Install(obj);
+
             var effect = obj.GetComponent<Stage2TouchDisappear>();
             if (effect == null)
                 effect = obj.AddComponent<Stage2TouchDisappear>();
@@ -199,6 +204,7 @@ public class Stage2CycleController : MonoBehaviour {
             obj.SetActive(false);
 
         currentObject = pool.Dequeue();
+        currentOrb = currentObject.GetComponent<Stage2OrbVisual>();
         FileLogger.Log($"Stage2 spawning object: {currentObject.name} at {GetRandomSpawnPosition()}");
         PrepareObjectForCurrentSettings(currentObject);
 
@@ -376,6 +382,8 @@ public class Stage2CycleController : MonoBehaviour {
                 }
             }
 
+            if (currentOrb != null)
+                currentOrb.SetInteraction(isGrabbing, holdProgress / Mathf.Max(0.1f, config.holdDurationSeconds));
             SampleData();
 
             if (holdProgress >= config.holdDurationSeconds) {

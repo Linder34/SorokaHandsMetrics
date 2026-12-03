@@ -4,8 +4,17 @@ using UnityEngine;
 public class Stage4ScoreUI : MonoBehaviour {
     [SerializeField] private TextMeshProUGUI scoreText;
 
+    private RehabMenuSkin scoreSkin;
+    private void EnsureSkin() {
+        if (scoreSkin == null && scoreText != null)
+            scoreSkin = RehabMenuSkin.CreateScore(gameObject, scoreText, 4);
+    }
+
     public void SetScore(int score, int maxScore, bool endless) {
         if (scoreText == null) return;
+
+        EnsureSkin();
+        if (scoreSkin != null) scoreSkin.UpdateScore(score, maxScore, endless, false, 4);
 
         if (endless)
             scoreText.text = $"Score: {score}";
@@ -16,6 +25,9 @@ public class Stage4ScoreUI : MonoBehaviour {
     public void SetFinalScore(int score, int maxScore, bool endless) {
         if (scoreText == null) return;
 
+        EnsureSkin();
+        if (scoreSkin != null) scoreSkin.UpdateScore(score, maxScore, endless, true, 4);
+
         if (endless)
             scoreText.text = $"Final Score: {score}";
         else
@@ -23,11 +35,14 @@ public class Stage4ScoreUI : MonoBehaviour {
     }
 
     public void Show() {
+        EnsureSkin();
+        if (scoreSkin != null) scoreSkin.SetScoreVisible(true);
         if (scoreText != null)
             scoreText.gameObject.SetActive(true);
     }
 
     public void Hide() {
+        if (scoreSkin != null) scoreSkin.SetScoreVisible(false);
         if (scoreText != null)
             scoreText.gameObject.SetActive(false);
     }

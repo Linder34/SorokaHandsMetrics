@@ -19,6 +19,7 @@ public class Stage1TouchDisappear : MonoBehaviour {
 
     private bool initialized;
     private bool hasPopped;
+    private BalloonPop balloonPop;
 
     private Material materialInstance;
     private Color originalColor;
@@ -27,6 +28,7 @@ public class Stage1TouchDisappear : MonoBehaviour {
         skeleton = handSkeleton;
         controller = cycleController;
         targetCollider = GetComponent<Collider>();
+        balloonPop = GetComponent<BalloonPop>();
 
         fingertipBones.Clear();
         initialized = false;
@@ -41,7 +43,7 @@ public class Stage1TouchDisappear : MonoBehaviour {
             return;
 
         Renderer rend = GetComponentInChildren<Renderer>();
-        if (rend != null) {
+        if (rend != null && balloonPop == null) {
             materialInstance = rend.material;
             originalColor = materialInstance.color;
         }
@@ -50,7 +52,7 @@ public class Stage1TouchDisappear : MonoBehaviour {
     }
 
     private void Update() {
-        if (!initialized || !gameObject.activeInHierarchy)
+        if (!initialized || hasPopped || !gameObject.activeInHierarchy)
             return;
 
         bool isTouching = IsAnyFingertipTouching();
@@ -72,6 +74,12 @@ public class Stage1TouchDisappear : MonoBehaviour {
 
         if (popSound != null)
             AudioSource.PlayClipAtPoint(popSound, transform.position, 0.8f);
+
+        if (balloonPop != null) {
+            yield return balloonPop.PlayPop();
+            hasPopped = false;
+            yield break;
+        }
 
         Vector3 originalScale = transform.localScale;
         float t = 0f;
@@ -99,6 +107,15 @@ public class Stage1TouchDisappear : MonoBehaviour {
             materialInstance.color = originalColor;
 
         hasPopped = false;
+    }
+
+    private void OnDisable() {
+        StopAllCoroutines();
+        hasPopped = false;
+    }
+
+    private void OnDestroy() {
+        if (materialInstance != null) Destroy(materialInstance);
     }
 
     private bool IsAnyFingertipTouching() {

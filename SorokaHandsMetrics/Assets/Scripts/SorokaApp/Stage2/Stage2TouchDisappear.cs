@@ -9,13 +9,16 @@ public class Stage2TouchDisappear : MonoBehaviour {
     [SerializeField] private float scaleDownMultiplier = 0.15f;
 
     private bool isCollecting = false;
+    private Stage2OrbVisual orb;
 
     private Material materialInstance;
     private Color originalColor;
 
     public void Initialize(OVRSkeleton handSkeleton, Stage2CycleController cycleController) {
+        orb = GetComponent<Stage2OrbVisual>();
+        if (orb != null && !orb.IsReady) orb = null;
         Renderer rend = GetComponentInChildren<Renderer>();
-        if (rend != null) {
+        if (rend != null && orb == null) {
             materialInstance = rend.material;
             originalColor = materialInstance.color;
         }
@@ -35,6 +38,11 @@ public class Stage2TouchDisappear : MonoBehaviour {
 
         if (collectSound != null)
             AudioSource.PlayClipAtPoint(collectSound, transform.position, 0.8f);
+
+        if (orb != null) {
+            yield return orb.Collect();
+            yield break;
+        }
 
         Vector3 originalScale = transform.localScale;
         Vector3 peakScale = originalScale * scaleUpMultiplier;
@@ -78,4 +86,9 @@ public class Stage2TouchDisappear : MonoBehaviour {
 
         isCollecting = false;
     }
+    private void OnDisable() {
+        StopAllCoroutines();
+        isCollecting = false;
+    }
+    private void OnDestroy() { if (materialInstance != null) Destroy(materialInstance); }
 }

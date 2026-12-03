@@ -9,11 +9,17 @@ public class Stage3FloatingTimerUI : MonoBehaviour {
     [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private Color expiredColor = Color.red;
 
+    private RehabTimerView view;
+    private void EnsureView() {
+        if(view==null) { view=gameObject.AddComponent<RehabTimerView>();view.Initialize(timerText); }
+        if(timerText!=null)timerText.enabled=false;
+    }
     private void Awake() {
         Hide();
     }
 
     private void OnDisable() {
+        if(view!=null)view.Hide();
         if (timerText != null)
             timerText.gameObject.SetActive(false);
     }
@@ -24,6 +30,8 @@ public class Stage3FloatingTimerUI : MonoBehaviour {
     }
 
     public void Show() {
+        EnsureView();
+        view.Show();
         gameObject.SetActive(true);
 
         if (timerText != null)
@@ -31,6 +39,7 @@ public class Stage3FloatingTimerUI : MonoBehaviour {
     }
 
     public void Hide() {
+        if(view!=null)view.Hide();
         if (timerText != null)
             timerText.gameObject.SetActive(false);
 
@@ -41,6 +50,7 @@ public class Stage3FloatingTimerUI : MonoBehaviour {
         if (timerText == null) return;
 
         Show();
+        view.SetTime(seconds);
         timerText.color = normalColor;
         timerText.text = $"Time Left: {Mathf.CeilToInt(seconds)}";
     }
@@ -49,6 +59,7 @@ public class Stage3FloatingTimerUI : MonoBehaviour {
         if (timerText == null) return;
 
         Show();
+        view.SetTime(0);
         timerText.color = expiredColor;
         timerText.text = "Time Left: 0";
     }
